@@ -42,6 +42,31 @@ def test_rejects_posts_older_than_48_hours():
     assert result.reason == "older_than_48_hours"
 
 
+def test_allows_old_posts_when_lookback_is_extended_for_testing():
+    candidate = make_candidate(
+        "渋谷で響を購入できた。",
+        posted_at=NOW - timedelta(days=300),
+    )
+
+    result = evaluate_candidate(candidate, now=NOW, lookback_hours=365 * 24)
+
+    assert result.is_match is True
+    assert result.products == ("響",)
+    assert result.locations == ("渋谷",)
+
+
+def test_rejects_hibiki_music_purchase_context():
+    candidate = make_candidate(
+        "タワレコ渋谷の中古品コーナーでバイエルン放送響の"
+        "ハイドン99番とモーツァルト25番を購入。"
+    )
+
+    result = evaluate_candidate(candidate, now=NOW)
+
+    assert result.is_match is False
+    assert result.reason == "non_whisky_context"
+
+
 def test_rejects_purchase_without_tokyo_context():
     candidate = make_candidate("白州を買った。在庫もあった。")
 
@@ -69,6 +94,21 @@ def test_matches_rare_yamazaki_variant():
     assert result.is_match is True
     assert result.products == ("山﨑",)
     assert result.locations == ("都内",)
+
+
+def test_uses_configured_product_and_location_terms():
+    candidate = make_candidate("恵比寿で碧Aoを購入できた。")
+
+    result = evaluate_candidate(
+        candidate,
+        now=NOW,
+        product_terms=("碧Ao",),
+        location_terms=("恵比寿",),
+    )
+
+    assert result.is_match is True
+    assert result.products == ("碧Ao",)
+    assert result.locations == ("恵比寿",)
 
 
 def test_summary_collapses_whitespace_and_truncates():

@@ -34,4 +34,7 @@ class Alert:
     posted_at: datetime
     products: tuple[str, ...]
     locations: tuple[str, ...]
-
+    translated_summary: str = ""
+    ai_confidence: float = 0.0
+    ai_reason: str = ""
+    ai_category: str = ""
